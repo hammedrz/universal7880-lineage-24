@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Hamed <290367243+hammedrz@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 04:41:45 +0330
+Subject: [PATCH] soong_config: Export TARGET_SPECIFIC_HEADER_PATH
+
+For the restored TargetSpecificHeaderPath product variable in Soong.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Change-Id: I76ca4a716de3f10fd545fef12f9bfa862a441ed9
+---
+ core/soong_config.mk | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/core/soong_config.mk b/core/soong_config.mk
+index df57832..85f66c7 100644
+--- a/core/soong_config.mk
++++ b/core/soong_config.mk
+@@ -157,6 +157,7 @@ $(call add_json_list, NativeCoverageExcludePaths,        $(NATIVE_COVERAGE_EXCLU
+ $(call add_json_bool, ArtUseReadBarrier,                 $(call invert_bool,$(filter false,$(PRODUCT_ART_USE_READ_BARRIER))))
+ $(call add_json_str,  BtConfigIncludeDir,                $(BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR))
+ $(call add_json_list, DeviceKernelHeaders,               $(TARGET_DEVICE_KERNEL_HEADERS) $(TARGET_BOARD_KERNEL_HEADERS) $(TARGET_PRODUCT_KERNEL_HEADERS))
++$(call add_json_list, TargetSpecificHeaderPath,          $(TARGET_SPECIFIC_HEADER_PATH))
+ $(call add_json_str,  VendorApiLevel,                    $(BOARD_API_LEVEL))
+ $(call add_json_str,  VendorApiLevelPropOverride,        $(BOARD_API_LEVEL_PROP_OVERRIDE))
+ $(call add_json_list, ExtraVndkVersions,                 $(PRODUCT_EXTRA_VNDK_VERSIONS))

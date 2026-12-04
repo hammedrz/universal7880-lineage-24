@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Hamed <290367243+hammedrz@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 01:53:37 +0330
+Subject: [PATCH] netd.o: Answer SO_ANDROID_DROP_REASON without sk_storage on
+ universal7880 (local)
+
+With bpf_sk_storage_get stubbed out, the getsockopt hook returned
+EUNATCH, which the kernel turns into EPERM. netd's getsockoptTest()
+aborts on that and netd1shot has reboot_on_failure.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ bpf/progs/netd.c | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/bpf/progs/netd.c b/bpf/progs/netd.c
+index ce56dad..119b97e 100644
+--- a/bpf/progs/netd.c
++++ b/bpf/progs/netd.c
+@@ -1424,7 +1424,15 @@ function int inet_getsockopt(struct bpf_sockopt *ctx,
+ 
+         if (optval + sizeof(uint64_t) > optval_end) return bpf_disallow(EINVAL);
+ 
+-        if (!sks) return bpf_disallow(EUNATCH);
++        // universal7880: no sk_storage on the 3.18 eBPF backport, so no drop
++        // reasons are ever recorded. Report "none" instead of failing, or
++        // netd's getsockoptTest() aborts and init reboots the device.
++        if (!sks) {
++            *(uint64_t *)optval = DROP_REASON_NONE;
++            WRITE_ONCE(ctx->retval, 0);
++            WRITE_ONCE(ctx->optlen, sizeof(uint64_t));
++            return BPF_ALLOW;
++        }
+ 
+         *(uint64_t *)optval = sks->dropReasons;
+         sks->dropReasons = DROP_REASON_NONE;

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- LineageOS 24.0 (Android 17) for Galaxy A5/A7 (2017), universal7880.
+       Copy to .repo/local_manifests/universal7880.xml after `repo init -b lineage-24.0`.
+
+       Based on filiprrs' LineageOS 22.2 manifest
+       (https://gist.github.com/filiprrs/aeb493179164523ed72b2ff8ee07049c).
+       Repos changed for the port come from github.com/hammedrz (branch lineage-24.0);
+       unchanged community repos are pinned to the commits this port was built and tested with. -->
+
+  <!-- Device tree and kernel (ported) -->
+  <project name="hammedrz/android_device_samsung_universal7880" path="device/samsung/universal7880" remote="github" revision="refs/heads/lineage-24.0" />
+  <project name="hammedrz/android_kernel_samsung_universal78X0-3.18" path="kernel/samsung/universal78X0-3.18" remote="github" revision="refs/heads/lineage-24.0" />
+
+  <!-- Proprietary blobs (unchanged, universal7880 lineage-22.2) -->
+  <project name="universal7880/proprietary_vendor_samsung_universal7880" path="vendor/samsung" remote="github" revision="8c21abff0fbb3fd23282a53687eb49b1ff4503d0" upstream="refs/heads/lineage-22.2" clone-depth="1" />
+
+  <!-- Samsung HALs and Exynos BSP (ported: LineageOS lineage-24.0 + the universal7880 commits) -->
+  <project name="hammedrz/android_hardware_samsung" path="hardware/samsung" remote="github" revision="refs/heads/lineage-24.0" />
+  <project name="hammedrz/android_hardware_samsung_slsi-linaro_config" path="hardware/samsung_slsi-linaro/config" remote="github" revision="refs/heads/lineage-24.0" />
+  <project name="hammedrz/android_hardware_samsung_slsi-linaro_exynos" path="hardware/samsung_slsi-linaro/exynos" remote="github" revision="refs/heads/lineage-24.0" />
+  <project name="hammedrz/android_hardware_samsung_slsi-linaro_graphics" path="hardware/samsung_slsi-linaro/graphics" remote="github" revision="refs/heads/lineage-24.0" />
+  <project name="hammedrz/android_hardware_samsung_slsi-linaro_openmax" path="hardware/samsung_slsi-linaro/openmax" remote="github" revision="refs/heads/lineage-24.0" />
+
+  <!-- Unchanged upstream LineageOS repos (lineage-24.0) -->
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_exynos5" path="hardware/samsung_slsi-linaro/exynos5" remote="github" />
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_codec2" path="hardware/samsung_slsi-linaro/codec2" remote="github" />
+  <project name="LineageOS/android_hardware_samsung_slsi-linaro_interfaces" path="hardware/samsung_slsi-linaro/interfaces" remote="github" />
+  <project name="LineageOS/android_device_samsung_slsi_sepolicy" path="device/samsung_slsi/sepolicy" remote="github" />
+
+  <!-- NFC HAL: LineageOS 24 takes hardware/samsung/nfc from AOSP; the device needs the community one -->
+  <remove-project name="platform/hardware/samsung/nfc" />
+  <project name="universal7880/android_hardware_samsung_nfc" path="hardware/samsung/nfc" remote="github" revision="f6b44fea17929ba3f9452d3da58e20f9e9d93561" upstream="refs/heads/lineage-22.2" groups="pdk" />
+
+  <!-- Vendor FM Radio app (unchanged) -->
+  <project name="universal7880/android_packages_apps_FMRadio.vendor" path="packages/apps/FMRadio.vendor" remote="github" revision="eea8e2c57a790d64124ac248a8a959914c27bc85" upstream="refs/heads/lineage-22.2" />
+
+  <!-- Optional IMS integration (unchanged). Remove this project to build without PhhIms. -->
+  <project name="universal7880/ims" path="external/phh-ims" remote="github" revision="60fc512b565ba7ff3919a755b33d41f92b8db9cf" upstream="refs/heads/hammerhead" sync-s="true" />
+
+  <!-- GCC 4.9 for the 3.18 arm64 kernel (LineageOS 24 no longer lists it) -->
+  <project name="LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9" path="prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9" remote="github" revision="refs/heads/lineage-19.1" clone-depth="1" />
+</manifest>

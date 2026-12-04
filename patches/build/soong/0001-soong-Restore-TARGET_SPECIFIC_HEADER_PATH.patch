@@ -1,0 +1,66 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Hamed <290367243+hammedrz@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 04:41:45 +0330
+Subject: [PATCH] soong: Restore TARGET_SPECIFIC_HEADER_PATH
+
+LineageOS up to 22.2 put the device's TARGET_SPECIFIC_HEADER_PATH
+directories before all other include directories of every C/C++
+module. universal7880 relies on it: its Samsung hardware/gralloc.h,
+hardware/camera3.h and telephony/ril.h change constants and struct
+layouts shared with vendor blobs, and dtbhtool reads samsung_dtbh.h.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Change-Id: I4c4e7166f1df060332f67b98de517ddd1fb69923
+---
+ android/config.go   | 6 ++++++
+ android/variable.go | 2 ++
+ cc/compiler.go      | 6 ++++++
+ 3 files changed, 14 insertions(+)
+
+diff --git a/android/config.go b/android/config.go
+index 1cef8c9..a68e8c6 100644
+--- a/android/config.go
++++ b/android/config.go
+@@ -2037,6 +2037,12 @@ func (c *deviceConfig) DeviceKernelHeaderDirs() []string {
+ 	return c.config.productVariables.DeviceKernelHeaders
+ }
+ 
++// TargetSpecificHeaderPath returns the TARGET_SPECIFIC_HEADER_PATH directories,
++// which come before all other include directories of every C/C++ module.
++func (c *deviceConfig) TargetSpecificHeaderPath() []string {
++	return c.config.productVariables.TargetSpecificHeaderPath
++}
++
+ // JavaCoverageEnabledForPath returns whether Java code coverage is enabled for
+ // path. Coverage is enabled by default when the product variable
+ // JavaCoveragePaths is empty. If JavaCoveragePaths is not empty, coverage is
+diff --git a/android/variable.go b/android/variable.go
+index baaa7f6..63b71b7 100644
+--- a/android/variable.go
++++ b/android/variable.go
+@@ -381,6 +381,8 @@ type ProductVariables struct {
+ 
+ 	DeviceKernelHeaders []string `json:",omitempty"`
+ 
++	TargetSpecificHeaderPath []string `json:",omitempty"`
++
+ 	ExtraVndkVersions []string `json:",omitempty"`
+ 
+ 	NamespacesToExport []string `json:",omitempty"`
+diff --git a/cc/compiler.go b/cc/compiler.go
+index ef3488e..64f83fd 100644
+--- a/cc/compiler.go
++++ b/cc/compiler.go
+@@ -395,6 +395,12 @@ func (compiler *baseCompiler) compilerFlags(ctx ModuleContext, flags Flags, deps
+ 	tc := ctx.toolchain()
+ 	modulePath := ctx.ModuleDir()
+ 
++	// TARGET_SPECIFIC_HEADER_PATH: device headers override platform headers
++	// (as in LineageOS up to 22.2), so they go before all other include dirs.
++	for _, dir := range ctx.DeviceConfig().TargetSpecificHeaderPath() {
++		flags.Local.CommonFlags = append(flags.Local.CommonFlags, "-I"+dir)
++	}
++
+ 	reuseObjs := false
+ 	if len(ctx.GetDirectDepsProxyWithTag(reuseObjTag)) > 0 {
+ 		reuseObjs = true

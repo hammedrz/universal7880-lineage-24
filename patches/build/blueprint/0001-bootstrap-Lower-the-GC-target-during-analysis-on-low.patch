@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Hamed <290367243+hammedrz@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 04:41:45 +0330
+Subject: [PATCH] bootstrap: Lower the GC target during analysis on low-RAM
+ hosts
+
+Local change for the universal7880 LineageOS 24 port: a 14 GB build host
+runs out of memory in soong_build at Go's default GC target (100%).
+40% trades some CPU time for a much lower analysis peak.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Change-Id: If1d0548ba79fd35d0b51fcb319760755beca9d4c
+---
+ bootstrap/command.go | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/bootstrap/command.go b/bootstrap/command.go
+index e5f6862..b61b228 100644
+--- a/bootstrap/command.go
++++ b/bootstrap/command.go
+@@ -73,6 +73,11 @@ func RunBlueprint(args Args, stopBefore StopBefore, ctx *blueprint.Context, conf
+ 	if args.NoGC {
+ 		debug.SetGCPercent(-1)
+ 	}
++	// Low-RAM build host (14 GB): collect garbage at 40% heap growth instead of
++	// 100%, trading some CPU for a much lower analysis peak.
++	if !args.NoGC {
++		debug.SetGCPercent(40)
++	}
+ 
+ 	if args.Cpuprofile != "" {
+ 		f, err := os.Create(blueprint.JoinPath(ctx.SrcDir(), args.Cpuprofile))

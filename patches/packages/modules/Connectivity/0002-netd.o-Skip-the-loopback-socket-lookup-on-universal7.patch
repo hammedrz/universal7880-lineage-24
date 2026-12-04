@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Hamed <290367243+hammedrz@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 01:16:50 +0330
+Subject: [PATCH] netd.o: Skip the loopback socket lookup on universal7880
+ (local)
+
+The 3.18 kernel's eBPF backport has no bpf_sk_lookup_tcp/udp or
+bpf_sk_release (helpers 84-86), which the 26Q2 egress stats program
+calls for the per-app loopback check. The check already cannot work
+without sk_storage, so return early and let the compiler drop the calls.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ bpf/progs/netd.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/bpf/progs/netd.c b/bpf/progs/netd.c
+index 8c9118c..ce56dad 100644
+--- a/bpf/progs/netd.c
++++ b/bpf/progs/netd.c
+@@ -612,6 +612,11 @@ procedure bool should_block_loopback_access(const SkbIpPacketData *const packet_
+                                             const uint32_t sender_uid,
+                                             const bool checks_enabled,
+                                             const bool metrics_enabled) {
++    // universal7880: no bpf_sk_lookup_tcp/udp or bpf_sk_release (helpers
++    // 84-86) in the 3.18 eBPF backport, and without sk_storage the receiver
++    // uid is unknown anyway.
++    return false;
++
+     struct bpf_sock_tuple sock_tuple = {};
+     uint32_t tuple_size;
+ 

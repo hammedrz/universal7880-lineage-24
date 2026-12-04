@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Hamed <290367243+hammedrz@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 12:00:41 +0330
+Subject: [PATCH] libc: arc4random: fall back to pid fork detection without
+ MADV_WIPEONFORK
+
+Legacy kernels (< 4.14, e.g. the universal7880 3.18 kernel) reject
+MADV_WIPEONFORK, which made every process abort in arc4random. Use the
+pid-based fork detection from OpenBSD's portable arc4random_linux.h there.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../android/include/arc4random.h              | 19 +++++++++++++++++--
+ 1 file changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/libc/upstream-openbsd/android/include/arc4random.h b/libc/upstream-openbsd/android/include/arc4random.h
+index 1940398..d8803b4 100644
+--- a/libc/upstream-openbsd/android/include/arc4random.h
++++ b/libc/upstream-openbsd/android/include/arc4random.h
+@@ -41,8 +41,23 @@ static inline void _getentropy_fail(void) {
+   async_safe_fatal("getentropy failed: %m");
+ }
+ 
++#include <string.h>
++#include <unistd.h>
++
++// Legacy kernels (< 4.14) don't have MADV_WIPEONFORK. On those, fall back to
++// the pid-based fork detection OpenBSD's portable arc4random_linux.h uses:
++// bionic's getpid() is cached and updated in the child by fork(), so a pid
++// change means we're in a forked child and must rekey.
++static int g_arc4random_legacy_forkdetect = 0;
++
+ static inline void _rs_forkdetect(void) {
+-  // Not needed thanks to the MADV_WIPEONFORK below.
++  if (!g_arc4random_legacy_forkdetect) return;  // MADV_WIPEONFORK handles it.
++  static pid_t _rs_pid = 0;
++  pid_t pid = getpid();
++  if (_rs_pid == 0 || _rs_pid == 1 || _rs_pid != pid) {
++    _rs_pid = pid;
++    if (rs) memset(rs, 0, sizeof(*rs));
++  }
+ }
+ 
+ static inline int _rs_allocate(struct _rs** rsp, struct _rsx** rsxp) {
+@@ -61,7 +76,7 @@ static inline int _rs_allocate(struct _rs** rsp, struct _rsx** rsxp) {
+ 
+   // Equivalent to OpenBSD's minherit(MAP_INHERIT_ZERO).
+   if (madvise(p, size, MADV_WIPEONFORK) == -1) {
+-    async_safe_fatal("arc4random data MADV_WIPEONFORK failed: %m");
++    g_arc4random_legacy_forkdetect = 1;
+   }
+ 
+   // Give the allocation a name to make tombstones more intelligible.

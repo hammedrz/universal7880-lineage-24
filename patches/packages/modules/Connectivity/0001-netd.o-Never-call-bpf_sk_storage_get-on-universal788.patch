@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Hamed <290367243+hammedrz@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 14:56:30 +0330
+Subject: [PATCH] netd.o: Never call bpf_sk_storage_get on universal7880
+ (local)
+
+The 3.18 kernel's eBPF backport only offers the helper to sock programs;
+Android 17's cgroup_skb stats programs call it too and fail to load
+(unknown func 107), which makes bpfloader reboot the device.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ bpf/progs/netd.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/bpf/progs/netd.c b/bpf/progs/netd.c
+index e4cd7c9..8c9118c 100644
+--- a/bpf/progs/netd.c
++++ b/bpf/progs/netd.c
+@@ -100,6 +100,11 @@ DEFINE_BPF_MAP_RW_NETD(lock_hash_test_map, HASH, uint32_t, bool, 1)
+ 
+ DEFINE_BPF_SK_STORAGE(sk_storage, SkStorageValue)
+ 
++// universal7880: the 3.18 kernel's eBPF backport has no bpf_sk_storage_get()
++// (helper 107, Linux 5.2+), yet reports 5.10 to netbpfload. Every caller
++// already copes with a NULL result, so never emit the helper call.
++#define bpf_sk_storage_get(sk, value, flags) ((SkStorageValue*)0)
++
+ // never used from eBpf, see cacheSize in service-t/native/libs/libnetworkstats/BpfNetworkStats.cpp
+ DEFINE_BPF_MAP_NO_NETD(iface_index_name_map, HASH, uint32_t, IfaceValue, 1000)
+ 
