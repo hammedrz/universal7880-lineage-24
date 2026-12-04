@@ -11,6 +11,8 @@ This repository holds:
 - the patches to LineageOS platform repositories ([`patches/`](patches)),
 - notes on what broke on a 3.18 kernel and how it was fixed ([`docs/PORTING-NOTES.md`](docs/PORTING-NOTES.md)).
 
+Discussion and test reports: [XDA thread](https://xdaforums.com/t/rom-unofficial-17-alpha-lineageos-24-0-for-a5-7-2017.4811461/).
+
 ## Status
 
 Alpha. Tested on one phone, an SM-A520F (A5 2017) with the A520FXXSGCTL1 bootloader, without a SIM card. The A7 2017 shares the build target but nobody has tried this build on one.
@@ -30,7 +32,7 @@ What differs from a normal LineageOS 24 build, because of the old kernel:
 - ANT+ is not included (LineageOS 24 dropped the app).
 - The build is signed with the public AOSP test keys. Do not treat it as a secure build.
 
-Please report what works and what doesn't in [Issues](../../issues), with the model, the build date and a log (`adb logcat -b all -d > logcat.txt`).
+Please report what works and what doesn't in the [XDA thread](https://xdaforums.com/t/rom-unofficial-17-alpha-lineageos-24-0-for-a5-7-2017.4811461/) or in [Issues](../../issues), with the model, the build date and a log (`adb logcat -b all -d > logcat.txt`).
 
 ## Install
 
