@@ -15,7 +15,7 @@ Discussion and test reports: [XDA thread](https://xdaforums.com/t/rom-unofficial
 
 ## Status
 
-Alpha. Tested on one phone, an SM-A520F (A5 2017) with the A520FXXSGCTL1 bootloader, without a SIM card. The A7 2017 shares the build target but nobody has tried this build on one.
+Alpha. Tested on one phone, an SM-A520F (A5 2017) with the A520FXXSGCTL1 bootloader, without a SIM card. The A7 2017 shares the build target; one person has installed the 2026-12-04 build on an SM-A720F, but how well it runs there is not known yet.
 
 | | |
 |---|---|
@@ -40,15 +40,15 @@ Please report what works and what doesn't in the [XDA thread](https://xdaforums.
 
 You need the same setup as the community LineageOS 22.2 release: Samsung Oreo firmware and bootloader, and the **Lineage Recovery from the universal7880 22.2 release**. This port does not ship its own recovery and does not replace yours.
 
-**Coming from stock, or if LineageOS 22.2 was never installed on the phone:** the 2026-12-04 build cannot be installed directly. Sideload the LineageOS 22.2 zip first (step 5).
+**Coming from stock, or if LineageOS 22.2 was never installed on the phone:** use the 2026-12-31 build (alpha 2) or newer. It should install directly, but nobody has confirmed that on a stock phone yet. The 2026-12-04 build cannot; it needs LineageOS 22.2 sideloaded first (step 5).
 
 1. Download `recovery.img` from the [universal7880 22.2 release](https://github.com/universal7880/lineage_release/releases/tag/22.2-20261126) and install it with Odin, Heimdall or your current custom recovery, as described in [their XDA thread](https://xdaforums.com/t/rom-unofficial-15-lineageos-22-2-and-treble-for-a5-7-2017.4810405/).
 2. Download the ROM zip from [Releases](../../releases) and check it against `SHA256SUMS`.
 3. Boot into Lineage Recovery (`adb reboot recovery`, or hold Volume Up + Home + Power while turning the phone on).
 4. Select **Factory reset → Format data / factory reset**.
-5. Only if LineageOS 22.2 was never installed on the phone: download `lineage-22.2-XXXXXXXX-UNOFFICIAL-universal7880.zip` from the [universal7880 22.2 release](https://github.com/universal7880/lineage_release/releases/tag/22.2-20261126), select **Apply update → Apply from ADB** and sideload it. Then go straight on to step 6 without rebooting into 22.2.
+5. Skip this step unless LineageOS 22.2 was never installed on the phone **and** you are installing the 2026-12-04 build, or step 6 stopped with `assert failed: update_dynamic_partitions`. Download `lineage-22.2-XXXXXXXX-UNOFFICIAL-universal7880.zip` from the [universal7880 22.2 release](https://github.com/universal7880/lineage_release/releases/tag/22.2-20261126), select **Apply update → Apply from ADB** and sideload it. Then go straight on to step 6 without rebooting into 22.2.
 
-   The 22.2 zip creates the dynamic partition metadata on `SYSTEM`. The 2026-12-04 build of LineageOS 24 lacks the file for that and stops with `Logical partition metadata has invalid geometry magic signature` and `assert failed: update_dynamic_partitions`.
+   The 22.2 zip creates the dynamic partition metadata on `SYSTEM`. The 2026-12-04 build of LineageOS 24 lacks the file for that and stops with `Logical partition metadata has invalid geometry magic signature`; newer builds include it.
 6. Select **Apply update → Apply from ADB** and run:
    ```
    adb sideload lineage-24.0-XXXXXXXX-UNOFFICIAL-universal7880.zip
